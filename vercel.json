@@ -20,6 +20,10 @@
       "destination": "/invitaciones/:match*"
     },
     {
+      "source": "/pages/:match*",
+      "destination": "/pages/:match*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
