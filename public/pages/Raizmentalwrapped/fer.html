@@ -8,7 +8,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <!-- 3D WebGL, Cinema Motion & Confetti -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
@@ -26,7 +26,7 @@
       --pink: #e5a6b3;
       --gold: #f0be4a;
       --coral: #ff6230;
-      --font-hand: 'Dancing Script', 'Brush Script MT', cursive;
+      --font-hand: 'Pinyon Script', 'Shelley Script', 'Brush Script MT', cursive;
       --font-soft: 'Quicksand', system-ui, -apple-system, sans-serif;
     }
 
@@ -890,7 +890,7 @@
       ],
       "insignias": [
             {
-                  "title": "Límites Sanos",
+                  "title": "Límites sanos",
                   "desc": "Marcar límites para tu autocuidado.",
                   "icon": "i-shield",
                   "bg": "linear-gradient(135deg,#6f52e8,#3b2a82)",
@@ -900,7 +900,7 @@
                   "glyph": "✦"
             },
             {
-                  "title": "Pedir Ayuda",
+                  "title": "Pedir ayuda",
                   "desc": "Disminuir la autoexigencia.",
                   "icon": "i-heart",
                   "bg": "linear-gradient(135deg,#e45c97,#8e2d68)",
@@ -910,7 +910,7 @@
                   "glyph": "✿"
             },
             {
-                  "title": "Tu Esencia",
+                  "title": "Tu esencia",
                   "desc": "Volver a disfrutar lo que te hace ser tú.",
                   "icon": "i-sparkle",
                   "bg": "linear-gradient(135deg,#f0be4a,#c97a16)",
@@ -1122,7 +1122,7 @@
           <svg><use href="#i-shield"/></svg>
         </div>
         <div>
-          <h3 class="medal-title" style="color:#b8f0cf">Primer Paso Valiente</h3>
+          <h3 class="medal-title" style="color:#b8f0cf">Primer paso valiente</h3>
           <p class="medal-desc">Parte de quienes en México decidieron actuar por su salud mental.</p>
         </div>
       `;
@@ -1289,7 +1289,7 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = '#f0be4a'; ctx.font = '700 30px "Quicksand", sans-serif';
       ctx.fillText('RAÍZ MENTAL · WRAPPED 2026', 540, 405);
-      ctx.fillStyle = '#fbf8f4'; ctx.font = '700 104px "Dancing Script", cursive';
+      ctx.fillStyle = '#fbf8f4'; ctx.font = '700 104px "Pinyon Script", cursive';
       ctx.fillText(`Insignias de ${PATIENT.px}`, 540, 505);
       ctx.fillStyle = 'rgba(251, 248, 244, 0.78)'; ctx.font = '600 30px "Quicksand", sans-serif';
       ctx.fillText(`Desde ${PATIENT.fechaInicio}`, 540, 560);
@@ -1297,7 +1297,7 @@
       // Draw collectible badge cards
       const allBadges = [
         ...PATIENT.insignias,
-        { title: 'Primer Paso Valiente', desc: 'Decidiste actuar por tu salud mental (8 de cada 10 en México no van a terapia).', c1: '#8da390', c2: '#2d5246', glyph: '★' }
+        { title: 'Primer paso valiente', desc: 'Decidiste actuar por tu salud mental (8 de cada 10 en México no van a terapia).', c1: '#8da390', c2: '#2d5246', glyph: '★' }
       ];
 
       let by = 620;
@@ -1315,7 +1315,7 @@
         ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '700 56px sans-serif';
         ctx.fillText(b.glyph, 238, by + 124);
 
-        ctx.textAlign = 'left'; ctx.fillStyle = '#f0be4a'; ctx.font = '700 58px "Dancing Script", cursive';
+        ctx.textAlign = 'left'; ctx.fillStyle = '#f0be4a'; ctx.font = '700 58px "Pinyon Script", cursive';
         ctx.fillText(b.title, 340, by + 84);
         ctx.fillStyle = 'rgba(251,248,244,0.9)'; ctx.font = '600 30px "Quicksand", sans-serif';
         wrapCanvasText(ctx, b.desc, 340, by + 132, 580, 38);
@@ -1324,7 +1324,7 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(190, 1610, 700, 2);
-      ctx.fillStyle = '#e5a6b3'; ctx.font = '700 62px "Dancing Script", cursive';
+      ctx.fillStyle = '#e5a6b3'; ctx.font = '700 62px "Pinyon Script", cursive';
       ctx.fillText(PATIENT.atte, 540, 1690);
       ctx.fillStyle = 'rgba(251,248,244,0.72)'; ctx.font = '600 28px "Quicksand", sans-serif';
       ctx.fillText('Construir con calma · 2026', 540, 1752);
