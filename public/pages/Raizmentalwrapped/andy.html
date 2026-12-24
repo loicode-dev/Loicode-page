@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Raíz Mental Wrapped 2026 · Andy</title>
+  <meta name="description" content="Tu resumen anual de salud mental · Construir con calma · Raíz Mental" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- 3D WebGL, Cinema Motion & Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+
+  <style>
+    :root {
+      --cream: #f6f1eb;
+      --cream-soft: #fbf8f4;
+      --ink: #0e0b13;
+      --lavender: #b09ec4;
+      --violet: #9463e6;
+      --orchid: #e45c97;
+      --pink: #e5a6b3;
+      --gold: #f0be4a;
+      --coral: #ff6230;
+      --font-hand: 'Dancing Script', 'Brush Script MT', cursive;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: #09070d;
+      color: var(--cream-soft);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .icon {
+      width: 1em;
+      height: 1em;
+      display: inline-block;
+      vertical-align: -0.14em;
+      flex-shrink: 0;
+    }
+
+    /* Full-screen Three.js 3D canvas behind the story stage */
+    #bg3d {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ==========================================
+       1. INTRO ENVELOPE OVERLAY
+       ========================================== */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: radial-gradient(circle at 50% 24%, rgba(251, 248, 244, 0.94) 0%, rgba(239, 228, 215, 0.9) 55%, rgba(218, 198, 232, 0.88) 100%);
+      backdrop-filter: blur(4px);
+      color: #2d2a2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      overflow: hidden;
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s ease, transform 0.8s ease;
+    }
+
+    .intro-overlay.opened {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.08);
+      pointer-events: none;
+    }
+
+    .intro-header {
+      text-align: center;
+      margin-bottom: 24px;
+      z-index: 2;
+      animation: floatSoft 3.4s ease-in-out infinite;
+    }
+
+    .intro-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #0e0b13;
+      color: var(--gold);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      box-shadow: 0 10px 24px rgba(14, 11, 19, 0.22);
+      margin-bottom: 12px;
+    }
+
+    .intro-title {
+      font-family: var(--font-hand);
+      font-size: clamp(3rem, 12vw, 4.2rem);
+      font-weight: 700;
+      color: #0e0b13;
+      line-height: 0.94;
+    }
+
+    .intro-subtitle {
+      font-size: 0.96rem;
+      color: #4f4856;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: min(334px, 88vw);
+      height: 224px;
+      cursor: pointer;
+      perspective: 1100px;
+      z-index: 2;
+      background: none;
+      border: 0;
+      padding: 0;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-wrapper:hover { transform: translateY(-6px) rotateX(6deg) scale(1.02); }
+    .envelope-wrapper:focus-visible,
+    .tap-instruction:focus-visible,
+    .hud-btn:focus-visible,
+    .action-btn:focus-visible,
+    .mini-nav:focus-visible {
+      outline: 3px solid var(--violet);
+      outline-offset: 3px;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(155deg, #2b2138 0%, #120e18 100%);
+      border-radius: 18px;
+      box-shadow: 0 28px 60px rgba(14, 11, 19, 0.38), 0 0 0 2px rgba(240, 190, 74, 0.5) inset;
+      overflow: visible;
+    }
+
+    .envelope-letter {
+      position: absolute;
+      left: 16px; right: 16px; top: 14px; bottom: 14px;
+      background: var(--cream-soft);
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      z-index: 2;
+      transition: transform 0.82s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    }
+
+    .envelope-letter img {
+      width: 74px; height: 74px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2.5px solid var(--orchid);
+      margin-bottom: 6px;
+    }
+
+    .envelope-letter strong {
+      font-family: var(--font-hand);
+      font-size: 2rem;
+      color: #0e0b13;
+      line-height: 0.98;
+    }
+
+    .envelope-letter small {
+      font-size: 0.66rem;
+      color: #5d5566;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-top: 3px;
+      font-weight: 700;
+    }
+
+    .envelope-pocket { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; z-index: 3; pointer-events: none; }
+    .envelope-pocket::before { content: ''; position: absolute; bottom: 0; left: 0; border-style: solid; border-width: 112px 0 112px 176px; border-color: transparent transparent transparent #241d2e; }
+    .envelope-pocket::after { content: ''; position: absolute; bottom: 0; right: 0; border-style: solid; border-width: 112px 176px 112px 0; border-color: transparent #1e1827 transparent transparent; }
+
+    .envelope-bottom {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 124px;
+      background: linear-gradient(180deg, #352a45 0%, #1d1626 100%);
+      clip-path: polygon(0 100%, 50% 12%, 100% 100%);
+      border-radius: 0 0 18px 18px;
+      z-index: 4; pointer-events: none;
+    }
+
+    .envelope-flap {
+      position: absolute; top: 0; left: 0; right: 0; height: 132px;
+      background: linear-gradient(180deg, #433359 0%, #261e31 100%);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      border-radius: 18px 18px 0 0;
+      transform-origin: top center;
+      transition: transform 0.72s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s 0.28s;
+      z-index: 5; pointer-events: none;
+    }
+
+    .wax-seal {
+      position: absolute; top: 56%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--orchid) 100%);
+      border: 3px solid var(--cream-soft);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #0e0b13;
+      z-index: 6;
+      transition: transform 0.42s ease, opacity 0.42s ease;
+      animation: sealPulse 2s infinite;
+    }
+
+    .wax-seal .seal-icon { width: 26px; height: 26px; }
+    .wax-seal .seal-sub { font-size: 0.58rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+    .envelope-wrapper.opening .envelope-flap { transform: rotateX(180deg); z-index: 1; }
+    .envelope-wrapper.opening .envelope-letter { transform: translateY(-98px) scale(1.06); z-index: 6; }
+    .envelope-wrapper.opening .wax-seal { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+
+    .tap-instruction {
+      margin-top: 28px; z-index: 2;
+      background: #0e0b13; color: var(--cream-soft);
+      border: 0; padding: 13px 26px; border-radius: 999px;
+      font-family: inherit; font-weight: 700; font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(14, 11, 19, 0.25);
+      display: inline-flex; align-items: center; gap: 9px;
+      transition: transform 0.2s ease;
+    }
+
+    .tap-instruction:hover { transform: translateY(-2px) scale(1.02); }
+
+    /* ==========================================
+       2. SPOTIFY WRAPPED 3D STAGE
+       ========================================== */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      height: 100%;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-shell {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      background: rgba(12, 9, 18, 0.72);
+      backdrop-filter: blur(8px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 520px) {
+      .stage { padding: 18px; }
+      .story-shell {
+        position: relative;
+        inset: auto;
+        max-width: 446px;
+        height: min(830px, 93dvh);
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 32px 90px rgba(0, 0, 0, 0.75);
+      }
+    }
+
+    .progress-bar-row {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 25;
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
+      padding: calc(12px + env(safe-area-inset-top)) 14px 8px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.48) 0%, transparent 100%);
+    }
+
+    .progress-track { height: 3.5px; border-radius: 999px; background: rgba(255, 255, 255, 0.3); overflow: hidden; cursor: pointer; }
+    .progress-fill { height: 100%; width: 0%; background: #ffffff; border-radius: 999px; }
+
+    .story-topbar {
+      position: absolute; top: calc(24px + env(safe-area-inset-top)); left: 14px; right: 14px; z-index: 25;
+      display: flex; align-items: center; justify-content: space-between; pointer-events: none;
+    }
+
+    .brand-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(14, 11, 19, 0.65); border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px); padding: 5px 12px 5px 5px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; color: #ffffff;
+    }
+
+    .brand-chip img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+    .hud-actions { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+
+    .hud-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(14, 11, 19, 0.62); backdrop-filter: blur(8px);
+      color: #ffffff; display: grid; place-items: center; cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .hud-btn:hover { transform: scale(1.08); background: rgba(14, 11, 19, 0.9); }
+
+    .slides { position: relative; flex: 1; width: 100%; height: 100%; perspective: 1200px; }
+
+    .slide {
+      position: absolute; inset: 0;
+      padding: 74px 20px 80px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+      opacity: 0; pointer-events: none; overflow: hidden;
+      transition: opacity 0.4s ease;
+    }
+
+    .slide.active { opacity: 1; pointer-events: auto; }
+
+    .slide > .content {
+      position: relative; z-index: 4; width: 100%; max-height: 100%;
+      overflow-y: auto; scrollbar-width: none; padding: 4px 2px;
+    }
+
+    .slide > .content::-webkit-scrollbar { display: none; }
+
+    /* SLIDE 1: OP-ART 2026 */
+    .s1 { background: linear-gradient(160deg, rgba(246, 241, 235, 0.9) 0%, rgba(235, 219, 243, 0.84) 100%); color: #0e0b13; }
+    .op-rings {
+      position: absolute; inset: -30%;
+      background: repeating-radial-gradient(circle at 50% 50%, #0e0b13 0 18px, transparent 18px 36px);
+      opacity: 0.1; animation: pulseRings 10s ease-in-out infinite alternate; pointer-events: none;
+    }
+    .giant-year {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-hand); font-weight: 700; font-size: clamp(9rem, 44vw, 14rem);
+      color: var(--coral); opacity: 0.86; transform: rotate(-8deg); pointer-events: none; z-index: 1;
+      animation: yearFloat 6s ease-in-out infinite alternate;
+    }
+    .s1-card {
+      background: rgba(251, 248, 244, 0.94); border: 3px solid #0e0b13; border-radius: 26px;
+      padding: 24px 20px; box-shadow: 10px 10px 0 #0e0b13;
+    }
+    .s1-logo {
+      width: 98px; height: 98px; border-radius: 50%; object-fit: cover;
+      border: 3px solid #0e0b13; margin: 0 auto 10px; display: block;
+      box-shadow: 0 12px 26px rgba(148, 99, 230, 0.28);
+      animation: floatSoft 3.2s ease-in-out infinite;
+    }
+    .s1 .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px; background: #0e0b13; color: var(--gold);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.68rem; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .display { font-family: var(--font-hand); font-size: clamp(2.55rem, 9.8vw, 3.45rem); font-weight: 700; line-height: 0.98; margin-bottom: 10px; }
+    .s1-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+    .tag-pill { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #0e0b13; color: var(--cream-soft); }
+    .tag-pill.alt { background: var(--violet); color: #ffffff; }
+
+    /* SLIDE 2: PRISM STACK / MEXICO */
+    .s2 { background: radial-gradient(circle at 50% 45%, rgba(28, 17, 40, 0.78) 0%, rgba(5, 4, 8, 0.9) 100%); color: #ffffff; }
+    .prism-stack { position: absolute; left: 50%; width: 112%; height: 155px; transform: translateX(-50%); pointer-events: none; z-index: 1; }
+    .prism-stack.top { top: -32px; }
+    .prism-stack.bottom { bottom: -32px; transform: translateX(-50%) rotate(180deg); }
+    .prism-layer {
+      position: absolute; left: 50%; bottom: 0;
+      width: calc(var(--w, 180) * 1px); height: calc(var(--h, 120) * 1px);
+      transform: translateX(-50%) rotate(calc(var(--r, 0) * 1deg));
+      border-radius: 14px;
+      background: linear-gradient(180deg, var(--c1, #ff3385) 0%, rgba(0, 0, 0, 0.92) 82%);
+      opacity: 0.88;
+      animation: prismBreathe 4.2s ease-in-out infinite alternate;
+      animation-delay: calc(var(--i, 0) * -0.3s);
+    }
+    .big-stat-number {
+      font-family: var(--font-hand); font-size: clamp(3.7rem, 15.5vw, 5.1rem); font-weight: 700; line-height: 0.92;
+      background: linear-gradient(90deg, var(--gold), var(--orchid), var(--violet));
+      -webkit-background-clip: text; background-clip: text; color: transparent; margin: 6px 0 8px;
+    }
+    .s2-sub { font-size: 1.04rem; font-weight: 700; line-height: 1.3; margin-bottom: 14px; }
+    .people-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; max-width: 340px; margin: 0 auto 14px; }
+    .person-dot {
+      aspect-ratio: 1; border-radius: 8px; background: rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.36);
+      display: grid; place-items: center; font-size: 0.78rem;
+      transform: scale(0.75); opacity: 0; transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+    .slide.active .person-dot { transform: scale(1); opacity: 1; }
+    .person-dot.highlight { background: linear-gradient(135deg, var(--gold), var(--orchid)); color: #0e0b13; box-shadow: 0 0 18px rgba(240, 190, 74, 0.72); }
+    .s2-punch {
+      display: inline-block; padding: 12px 16px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(240, 190, 74, 0.5);
+      font-size: 0.88rem; line-height: 1.48;
+    }
+    .s2-punch strong { color: var(--gold); }
+    .stat-compare { max-width: 340px; margin: 0 auto 14px; text-align: left; }
+    .stat-compare-labels { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 800; margin-bottom: 5px; }
+    .stat-compare-labels span:last-child { color: var(--gold); }
+    .stat-bar-track { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; display: flex; }
+    .stat-bar-no { width: 0%; background: rgba(255, 255, 255, 0.34); transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s; }
+    .stat-bar-yes { width: 0%; background: linear-gradient(90deg, var(--gold), var(--orchid)); transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s; }
+    .slide.active .stat-bar-no { width: 78%; }
+    .slide.active .stat-bar-yes { width: 22%; }
+
+    /* SLIDE 3: KINETIC ACHIEVEMENTS */
+    .s3 { background: linear-gradient(160deg, rgba(116, 68, 207, 0.88) 0%, rgba(200, 69, 135, 0.86) 58%, rgba(240, 190, 74, 0.88) 100%); color: #ffffff; text-align: left; }
+    .stripe-band { position: absolute; width: 180%; height: 52px; left: -40%; background: rgba(14, 11, 19, 0.16); transform: rotate(-11deg); pointer-events: none; animation: stripeShift 9s linear infinite; }
+    .stripe-band.b1 { top: 14%; }
+    .stripe-band.b2 { bottom: 16%; animation-direction: reverse; }
+    .s3-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+    .s3-item { display: flex; align-items: center; gap: 12px; background: #0e0b13; color: #ffffff; border-radius: 20px; padding: 14px 15px; box-shadow: 6px 6px 0 rgba(255, 255, 255, 0.88); }
+    .s3-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; color: #ffffff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+    .s3-icon svg { width: 22px; height: 22px; }
+    .s3-rank { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase; display: block; margin-bottom: 2px; }
+    .s3-text { font-family: var(--font-hand); font-size: 1.52rem; font-weight: 600; line-height: 1.12; }
+
+    /* SLIDE 4 breathing halo */
+    .breath-orb {
+      width: 112px; height: 112px; margin: 0 auto 14px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff9e6 0%, #e45c97 65%, #6f52e8 100%);
+      display: grid; place-items: center; color: #ffffff;
+      box-shadow: 0 0 0 14px rgba(14, 11, 19, 0.08), 0 14px 32px rgba(14, 11, 19, 0.22);
+      animation: breathe 5s ease-in-out infinite;
+    }
+    .breath-orb svg { width: 44px; height: 44px; }
+
+    /* Tap ripple & minimal mobile hint */
+    .tap-ripple {
+      position: absolute; z-index: 28; pointer-events: none;
+      width: 64px; height: 64px; margin: -32px 0 0 -32px;
+      border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.18);
+      animation: rippleOut 0.48s ease-out forwards;
+    }
+    .tap-hint {
+      pointer-events: none;
+      margin: 0 auto;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.85);
+      background: rgba(14, 11, 19, 0.48);
+      backdrop-filter: blur(6px);
+      padding: 6px 14px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: opacity 0.4s ease;
+    }
+    @keyframes breathe { 0%, 100% { transform: scale(0.94); } 50% { transform: scale(1.08); } }
+    @keyframes rippleOut { from { transform: scale(0.4); opacity: 0.9; } to { transform: scale(1.8); opacity: 0; } }
+
+    /* SLIDE 4: SUNBURST */
+    .s4 { background: rgba(240, 190, 74, 0.9); color: #0e0b13; }
+    .sunburst {
+      position: absolute; width: 680px; height: 680px; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(from 0deg, rgba(14, 11, 19, 0.08) 0deg 15deg, transparent 15deg 30deg);
+      animation: spinSlow 24s linear infinite; pointer-events: none;
+    }
+    .s4-badge { display: inline-flex; align-items: center; gap: 6px; background: #0e0b13; color: var(--gold); padding: 6px 14px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 14px; }
+    .s4-timeline { margin: 18px auto 0; max-width: 320px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: rgba(255, 255, 255, 0.88); border: 2.5px solid #0e0b13; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+    .s4-line { flex: 1; height: 4px; border-radius: 999px; background: linear-gradient(90deg, var(--violet), var(--orchid)); }
+
+    /* SLIDE 5: MESSAGE FROM PSIC. YULI */
+    .s5 { background: linear-gradient(155deg, rgba(24, 16, 32, 0.88) 0%, rgba(61, 33, 71, 0.86) 55%, rgba(184, 74, 122, 0.86) 100%); color: #ffffff; text-align: left; }
+    .letter-box { background: var(--cream-soft); color: #19151c; border-radius: 24px; padding: 24px 20px; border: 3px solid #0e0b13; box-shadow: 9px 9px 0 var(--gold); margin-top: 12px; }
+    .quote-icon { width: 28px; height: 28px; color: var(--orchid); margin-bottom: 8px; }
+    .letter-text { font-family: var(--font-hand); font-size: 1.7rem; line-height: 1.24; font-weight: 600; }
+    .letter-sign { margin-top: 14px; padding-top: 12px; border-top: 1.5px dashed rgba(14, 11, 19, 0.22); font-family: var(--font-hand); font-weight: 700; font-size: 1.45rem; color: #5c2a63; display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+
+    /* ==========================================
+       SLIDE 6: COLLECTIBLE 3D BADGES (INSIGNIAS)
+       ========================================== */
+    .s6 { background: radial-gradient(circle at 50% 10%, rgba(84, 48, 122, 0.72) 0%, rgba(10, 7, 15, 0.92) 72%); color: #ffffff; }
+
+    .badge-header {
+      display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 10px;
+    }
+
+    .badge-header img {
+      width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
+      border: 2.5px solid var(--gold); box-shadow: 0 0 18px rgba(240, 190, 74, 0.45);
+    }
+
+    .badge-header-text { text-align: left; }
+    .badge-header-text h2 { font-family: var(--font-hand); font-size: 2.3rem; line-height: 0.92; color: #ffffff; }
+    .badge-header-text span { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0 12px;
+      perspective: 900px;
+    }
+
+    .medal-card {
+      position: relative;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      padding: 14px 10px 12px;
+      text-align: center;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      cursor: default;
+    }
+
+    .medal-card:hover {
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .medal-card.wide {
+      grid-column: span 2;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      padding: 12px 14px;
+    }
+
+    /* Metallic shimmer sweep */
+    .medal-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.22) 48%, transparent 64%);
+      transform: translateX(-120%);
+      animation: shimmer 4.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .medal-card:nth-child(2)::after { animation-delay: 1.2s; }
+    .medal-card:nth-child(3)::after { animation-delay: 2.4s; }
+
+    .medal-emblem {
+      width: 58px; height: 58px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      position: relative;
+      flex-shrink: 0;
+      border: 2.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), 0 0 18px var(--glow, rgba(240, 190, 74, 0.45));
+    }
+
+    .medal-card.wide .medal-emblem { margin: 0; width: 54px; height: 54px; }
+    .medal-emblem svg { width: 28px; height: 28px; color: #ffffff; }
+
+    .medal-title {
+      font-family: var(--font-hand);
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 0.98;
+      color: var(--gold);
+    }
+
+    .medal-desc {
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.28;
+      color: rgba(251, 248, 244, 0.88);
+      margin-top: 3px;
+    }
+
+    .medal-sign {
+      font-family: var(--font-hand);
+      font-size: 1.28rem;
+      color: var(--pink);
+      margin-bottom: 10px;
+    }
+
+    .summary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+    .action-btn {
+      border: 0; border-radius: 999px; padding: 11px 13px;
+      font-family: inherit; font-size: 0.82rem; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.18s ease;
+    }
+
+    .action-btn:hover { transform: translateY(-2px); }
+    .action-btn.primary { grid-column: span 2; background: linear-gradient(90deg, #ffffff, #f8e8c0); color: #0e0b13; box-shadow: 0 10px 26px rgba(240, 190, 74, 0.25); }
+    .action-btn.gold { background: var(--gold); color: #0e0b13; }
+    .action-btn.ghost { background: rgba(255, 255, 255, 0.14); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.26); }
+
+    /* Bottom nav */
+    .story-bottom {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 25;
+      padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .mini-nav {
+      pointer-events: auto;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(14, 11, 19, 0.68); backdrop-filter: blur(8px);
+      color: #ffffff; border-radius: 999px; padding: 8px 15px;
+      font-family: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+
+    .mini-nav:disabled { opacity: 0.32; cursor: default; }
+    .mini-nav.accent { background: #ffffff; color: #0e0b13; border-color: #ffffff; }
+
+    @keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes spinSlow { to { transform: translate(-50%, -50%) rotate(360deg); } }
+    @keyframes pulseRings { 0% { transform: scale(1) rotate(0deg); } 100% { transform: scale(1.12) rotate(12deg); } }
+    @keyframes yearFloat { 0% { transform: rotate(-8deg) scale(1); } 100% { transform: rotate(-5deg) scale(1.06); } }
+    @keyframes prismBreathe { 0% { transform: translateX(-50%) rotate(calc(var(--r, 0) * 1deg)) translateY(0); } 100% { transform: translateX(-50%) rotate(calc(var(--r, 0) * 1deg)) translateY(-14px); } }
+    @keyframes stripeShift { 0% { transform: rotate(-11deg) translateX(0); } 100% { transform: rotate(-11deg) translateX(60px); } }
+    @keyframes shimmer { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(140%); } }
+    @keyframes sealPulse {
+      0%, 100% { box-shadow: 0 8px 22px rgba(228, 92, 151, 0.44), 0 0 0 4px rgba(240, 190, 74, 0.45); }
+      50% { box-shadow: 0 12px 30px rgba(228, 92, 151, 0.6), 0 0 0 10px rgba(240, 190, 74, 0.18); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg3d" aria-hidden="true"></canvas>
+
+  <!-- Inline SVG Icons -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-sprout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.2L20.3 10l-6.2 2.1L12 18.3l-2.1-6.2L3.7 10l6.2-1.8L12 2z"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M12 5v13"/></symbol>
+    <symbol id="i-feather" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8M8 14h5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.35-9.33-8.54C.82 9.15 2.5 5 6.3 5c2.1 0 3.7 1.15 4.7 2.55C12 6.15 13.6 5 15.7 5c3.8 0 5.48 4.15 3.63 7.46C19 16.65 12 21 12 21z"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24" fill="currentColor"><path d="M10 7H6a4 4 0 0 0-4 4v5h6v-5H5.5A1.5 1.5 0 0 1 7 9.5V7h3zm12 0h-4a4 4 0 0 0-4 4v5h6v-5h-2.5A1.5 1.5 0 0 1 19 9.5V7h3z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.6 3.6-6 8-6s8 2.4 8 6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8V4z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-arrow-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-vol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></symbol>
+  </svg>
+
+  <audio id="bgMusic" src="/pages/Raizmentalwrapped/musica.mp3?v=3" loop preload="metadata"></audio>
+
+  <!-- 1. INTRO ENVELOPE -->
+  <div class="intro-overlay" id="introOverlay">
+    <div class="intro-header">
+      <div class="intro-badge">
+        <svg class="icon"><use href="#i-sprout"/></svg>
+        <span>Raíz Mental · Wrapped 2026</span>
+      </div>
+      <h1 class="intro-title">Tu Año en<br />Terapia</h1>
+      <p class="intro-subtitle">Preparamos una carta especial para <strong id="introName">Andy</strong></p>
+    </div>
+
+    <button class="envelope-wrapper" id="envelopeBtn" type="button" aria-label="Abrir carta de Raíz Mental Wrapped">
+      <div class="envelope">
+        <div class="envelope-flap"></div>
+        <div class="envelope-letter">
+          <img src="/pages/Raizmentalwrapped/logo.jpg" alt="Logo Raíz Mental" />
+          <strong id="letterName">Andy</strong>
+          <small>Construir con calma</small>
+        </div>
+        <div class="envelope-pocket"></div>
+        <div class="envelope-bottom"></div>
+        <div class="wax-seal">
+          <svg class="seal-icon"><use href="#i-sprout"/></svg>
+          <span class="seal-sub">Abrir</span>
+        </div>
+      </div>
+    </button>
+
+    <button class="tap-instruction" id="openBtnText" type="button">
+      <svg class="icon"><use href="#i-mail"/></svg>
+      <span>Toca el sobre para iniciar tu Wrapped</span>
+    </button>
+  </div>
+
+  <!-- 2. WRAPPED 3D STORY -->
+  <main class="stage" aria-label="Raíz Mental Wrapped 2026">
+    <div class="story-shell" id="storyShell">
+      <div class="progress-bar-row" id="progressRow" aria-label="Progreso de historia">
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+      </div>
+
+      <div class="story-topbar">
+        <div class="brand-chip">
+          <img src="/pages/Raizmentalwrapped/logo.jpg" alt="Raíz Mental" />
+          <span>Raíz Mental · 2026</span>
+        </div>
+        <div class="hud-actions">
+          <button class="hud-btn" id="muteBtn" type="button" aria-label="Silenciar música">
+            <svg class="icon" id="muteIcon"><use href="#i-vol"/></svg>
+          </button>
+          <button class="hud-btn" id="pauseBtn" type="button" aria-label="Pausar historia">
+            <svg class="icon" id="pauseIcon"><use href="#i-pause"/></svg>
+          </button>
+          <button class="hud-btn" id="closeToEnvelopeBtn" type="button" aria-label="Volver al sobre">
+            <svg class="icon"><use href="#i-close"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="slides" id="slidesContainer">
+        <!-- SLIDE 1 -->
+        <section class="slide s1 active" aria-label="Inicio del camino">
+          <div class="op-rings" aria-hidden="true"></div>
+          <div class="giant-year" aria-hidden="true">2026</div>
+          <div class="content">
+            <div class="s1-card pop">
+              <img class="s1-logo" src="/pages/Raizmentalwrapped/logo.jpg" alt="Raíz Mental — Construir con calma" />
+              <div class="eyebrow"><svg class="icon"><use href="#i-sparkle"/></svg> Tu Wrapped llegó</div>
+              <h2 class="display">Hola, <span data-field="name">Andy</span></h2>
+              <p style="font-size:0.95rem;line-height:1.5;color:#3d3544;font-weight:500;">
+                En <strong data-field="start">septiembre 2026</strong> elegiste escucharte,
+                pedir apoyo y construir con calma.
+              </p>
+              <div class="s1-meta">
+                <span class="tag-pill"><svg class="icon"><use href="#i-calendar"/></svg> <span data-field="start">septiembre 2026</span></span>
+                <span class="tag-pill alt" id="statusPill"><svg class="icon"><use href="#i-sprout"/></svg> Proceso activo</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 2 -->
+        <section class="slide s2" aria-label="Contexto en México">
+          <div class="prism-stack top" id="prismTop" aria-hidden="true"></div>
+          <div class="prism-stack bottom" id="prismBottom" aria-hidden="true"></div>
+          <div class="content">
+            <p class="pop" style="font-size:0.74rem;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold);">
+              En perspectiva · México
+            </p>
+            <div class="big-stat-number pop"><span id="statCount">8</span> de cada 10</div>
+            <h2 class="s2-sub pop">personas en México no toman consulta psicológica.</h2>
+            <div class="people-grid pop" id="peopleGrid" aria-hidden="true"></div>
+            <div class="stat-compare pop" aria-hidden="true">
+              <div class="stat-compare-labels">
+                <span>~78% no acude</span>
+                <span>Tú decidiste actuar</span>
+              </div>
+              <div class="stat-bar-track">
+                <div class="stat-bar-no"></div>
+                <div class="stat-bar-yes"></div>
+              </div>
+            </div>
+            <p class="s2-punch pop">
+              Más del 75% lo posterga.<br />
+              <strong>Tú decidiste actuar para ser mejor.</strong>
+            </p>
+          </div>
+        </section>
+
+        <!-- SLIDE 3 -->
+        <section class="slide s3" aria-label="Tus logros">
+          <div class="stripe-band b1" aria-hidden="true"></div>
+          <div class="stripe-band b2" aria-hidden="true"></div>
+          <div class="content">
+            <p class="pop" style="font-size:0.76rem;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;opacity:0.9;margin-bottom:6px;">
+              Lo que floreció en ti
+            </p>
+            <h2 class="display pop">Tus 3 grandes logros</h2>
+            <ul class="s3-list" id="achievementsList"></ul>
+          </div>
+        </section>
+
+        <!-- SLIDE 4 -->
+        <section class="slide s4" aria-label="Construir con calma">
+          <div class="sunburst" aria-hidden="true"></div>
+          <div class="content">
+            <div class="breath-orb pop" aria-hidden="true">
+              <svg><use href="#i-sprout"/></svg>
+            </div>
+            <span class="s4-badge pop"><svg class="icon"><use href="#i-sprout"/></svg> Construir con calma</span>
+            <h2 class="display pop" style="font-size:clamp(2.4rem,9vw,3.1rem);">
+              Aprendiste a mirarte con más amabilidad
+            </h2>
+            <p class="pop" style="font-size:0.98rem;font-weight:600;line-height:1.55;max-width:340px;margin:0 auto;">
+              Cada sesión sumó herramientas reales. No se trata de correr, sino de sostener tu propio proceso.
+            </p>
+            <div class="s4-timeline pop">
+              <span data-field="startShort">Sep 2026</span>
+              <span class="s4-line" aria-hidden="true"></span>
+              <span id="endShort">Hoy</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 5 -->
+        <section class="slide s5" aria-label="Mensaje de tu psicóloga">
+          <div class="content">
+            <p class="pop" style="font-size:0.75rem;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">
+              <svg class="icon"><use href="#i-heart"/></svg> Un mensaje para ti
+            </p>
+            <h2 class="display pop" style="font-size:clamp(2.2rem,8.4vw,2.85rem);">
+              Palabras desde el consultorio
+            </h2>
+            <article class="letter-box pop">
+              <svg class="quote-icon" aria-hidden="true"><use href="#i-quote"/></svg>
+              <p class="letter-text" id="therapistMessage"></p>
+              <p class="letter-sign">
+                <svg class="icon" style="color:var(--orchid)"><use href="#i-heart"/></svg>
+                <span id="therapistSign"></span>
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- SLIDE 6: INSIGNIAS DESBLOQUEADAS -->
+        <section class="slide s6" aria-label="Tus insignias 2026">
+          <div class="content">
+            <div class="badge-header pop">
+              <img src="/pages/Raizmentalwrapped/logo.jpg" alt="Raíz Mental" />
+              <div class="badge-header-text">
+                <h2>Insignias de <span data-field="name">Andy</span></h2>
+                <span>Desbloqueadas · Desde <span data-field="start">septiembre 2026</span></span>
+              </div>
+            </div>
+
+            <div class="badges-grid" id="badgesGrid"></div>
+
+            <p class="medal-sign pop" id="posterSign">Con cariño, Psic. Yuli</p>
+
+            <div class="summary-actions pop">
+              <button class="action-btn primary" id="shareBtn" type="button">
+                <svg class="icon"><use href="#i-share"/></svg> <span id="shareLabel">Compartir insignias en historias / Facebook</span>
+              </button>
+              <button class="action-btn gold" id="replayBtn" type="button">
+                <svg class="icon"><use href="#i-replay"/></svg> Volver a ver
+              </button>
+              <button class="action-btn ghost" id="envelopeAgainBtn" type="button">
+                <svg class="icon"><use href="#i-mail"/></svg> Ver sobre
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="story-bottom">
+        <span class="tap-hint" id="tapHint">← Izq. retrocede · Toca para avanzar →</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const PATIENT = {
+      "px": "Andy",
+      "pxUpper": "ANDY",
+      "fechaInicio": "marzo 2026",
+      "fechaInicioCorta": "Mar 2026",
+      "finalizo": "",
+      "logros": [
+            "Regular mejor tus emociones.",
+            "Expresar con mayor facilidad tus necesidades.",
+            "Ser más flexible al sentir malestar e incomodidad."
+      ],
+      "insignias": [
+            {
+                  "title": "Calma Emocional",
+                  "desc": "Regular mejor tus emociones.",
+                  "icon": "i-heart",
+                  "bg": "linear-gradient(135deg,#6f52e8,#3b2a82)",
+                  "glow": "rgba(111,82,232,0.65)",
+                  "c1": "#6f52e8",
+                  "c2": "#3b2a82",
+                  "glyph": "✦"
+            },
+            {
+                  "title": "Voz Clara",
+                  "desc": "Expresar con facilidad tus necesidades.",
+                  "icon": "i-chat",
+                  "bg": "linear-gradient(135deg,#e45c97,#8e2d68)",
+                  "glow": "rgba(228,92,151,0.65)",
+                  "c1": "#e45c97",
+                  "c2": "#8e2d68",
+                  "glyph": "✿"
+            },
+            {
+                  "title": "Flexibilidad",
+                  "desc": "Ser más flexible ante el malestar.",
+                  "icon": "i-feather",
+                  "bg": "linear-gradient(135deg,#f0be4a,#c97a16)",
+                  "glow": "rgba(240,190,74,0.65)",
+                  "c1": "#f0be4a",
+                  "c2": "#c97a16",
+                  "glyph": "◈"
+            }
+      ],
+      "mensaje": "Gracias por permitirme acompañarte durante este camino y por la confianza que has depositado en mí. Me siento orgullosa de tus avances y de cómo has enfrentado aquellos momentos que se sienten difíciles. ¡Felices fiestas! Que este año esté lleno de experiencias bonitas para ti.",
+      "atte": "Con cariño, Psic. Yuli"
+};
+
+    const SLIDE_DURATION_MS = 6500;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const introOverlay = document.getElementById('introOverlay');
+    const envelopeBtn = document.getElementById('envelopeBtn');
+    const openBtnText = document.getElementById('openBtnText');
+    const storyShell = document.getElementById('storyShell');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const tracks = Array.from(document.querySelectorAll('.progress-track'));
+    const fills = tracks.map((t) => t.querySelector('.progress-fill'));
+    const tapHint = document.getElementById('tapHint');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const muteBtn = document.getElementById('muteBtn');
+    const muteIcon = document.getElementById('muteIcon');
+    const bgMusic = document.getElementById('bgMusic');
+    const statCount = document.getElementById('statCount');
+
+    bgMusic.volume = 0.55;
+
+    let current = 0;
+    let isOpen = false;
+    let isPaused = false;
+    let elapsedMs = 0;
+    let lastTick = 0;
+    let rafId = null;
+
+    /* ==========================================
+       THREE.JS 3D AMBIENT SCENE
+       ========================================== */
+    let scene3d = null;
+    function init3DScene() {
+      if (reducedMotion || typeof THREE === 'undefined') return;
+      const canvas = document.getElementById('bg3d');
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.z = 11;
+
+      const light1 = new THREE.PointLight(0xf0be4a, 28, 35);
+      light1.position.set(6, 5, 7);
+      scene.add(light1);
+      const light2 = new THREE.PointLight(0xe45c97, 26, 35);
+      light2.position.set(-6, -4, 6);
+      scene.add(light2);
+      scene.add(new THREE.AmbientLight(0x9463e6, 0.9));
+
+      const palette = [0xb09ec4, 0xe45c97, 0xf0be4a, 0x9463e6, 0xe5a6b3];
+      const gems = [];
+      const gemGeo = new THREE.OctahedronGeometry(0.46, 0);
+      for (let i = 0; i < 16; i++) {
+        const mat = new THREE.MeshPhysicalMaterial({
+          color: palette[i % palette.length],
+          roughness: 0.2,
+          metalness: 0.35,
+          transparent: true,
+          opacity: 0.72
+        });
+        const m = new THREE.Mesh(gemGeo, mat);
+        m.position.set((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 6 - 2);
+        const s = 0.55 + Math.random() * 1.1;
+        m.scale.set(s, s * 1.25, s);
+        m.userData = { speed: 0.004 + Math.random() * 0.008, baseY: m.position.y, phase: Math.random() * Math.PI * 2 };
+        scene.add(m);
+        gems.push(m);
+      }
+
+      // Luminous dust particles
+      const pCount = 260;
+      const pos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 18;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * 14;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 10 - 2;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0xf6e6b8, size: 0.075, transparent: true, opacity: 0.7 });
+      const points = new THREE.Points(pGeo, pMat);
+      scene.add(points);
+
+      let mx = 0, my = 0;
+      window.addEventListener('pointermove', (e) => {
+        mx = (e.clientX / window.innerWidth - 0.5) * 1.2;
+        my = -(e.clientY / window.innerHeight - 0.5) * 1.2;
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      const clock = new THREE.Clock();
+      function animate() {
+        const t = clock.getElapsedTime();
+        gems.forEach((g) => {
+          g.rotation.x += g.userData.speed;
+          g.rotation.y += g.userData.speed * 1.3;
+          g.position.y = g.userData.baseY + Math.sin(t * 0.9 + g.userData.phase) * 0.35;
+        });
+        points.rotation.y = t * 0.025;
+        camera.position.x += (mx - camera.position.x) * 0.03;
+        camera.position.y += (my - camera.position.y) * 0.03;
+        camera.lookAt(0, 0, 0);
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      animate();
+      scene3d = { light1, light2 };
+    }
+
+    function celebrateBurst(colors = ['#f0be4a', '#e45c97', '#9463e6', '#fbf8f4']) {
+      if (reducedMotion || typeof confetti !== 'function') return;
+      confetti({ particleCount: 70, spread: 75, origin: { y: 0.58 }, colors, ticks: 220 });
+    }
+
+    function buildPrismLayers(containerId) {
+      const el = document.getElementById(containerId);
+      const colors = ['#f0be4a', '#e45c97', '#9463e6', '#d83a7f', '#f0be4a', '#9463e6', '#e45c97'];
+      for (let i = 0; i < 7; i++) {
+        const div = document.createElement('div');
+        div.className = 'prism-layer';
+        div.style.setProperty('--w', String(310 - i * 32));
+        div.style.setProperty('--h', String(135 - i * 11));
+        div.style.setProperty('--r', String(-18 + i * 6));
+        div.style.setProperty('--c1', colors[i]);
+        div.style.setProperty('--i', String(i));
+        el.appendChild(div);
+      }
+    }
+
+    function attach3DTilt(card) {
+      if (reducedMotion) return;
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `rotateX(${(-py * 16).toFixed(1)}deg) rotateY(${(px * 16).toFixed(1)}deg) scale(1.03)`;
+      });
+      card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    }
+
+    function hydratePatient() {
+      document.getElementById('introName').textContent = PATIENT.px;
+      document.getElementById('letterName').textContent = PATIENT.px;
+      document.querySelectorAll('[data-field="name"]').forEach((el) => { el.textContent = PATIENT.px; });
+      document.querySelectorAll('[data-field="start"]').forEach((el) => { el.textContent = PATIENT.fechaInicio; });
+      document.querySelectorAll('[data-field="startShort"]').forEach((el) => { el.textContent = PATIENT.fechaInicioCorta; });
+
+      if (PATIENT.finalizo.trim()) {
+        document.getElementById('statusPill').innerHTML = `<svg class="icon"><use href="#i-sprout"/></svg> Alta: ${PATIENT.finalizo}`;
+        document.getElementById('endShort').textContent = PATIENT.finalizo;
+      }
+
+      const list = document.getElementById('achievementsList');
+      PATIENT.logros.forEach((item, i) => {
+        const badge = PATIENT.insignias[i] || { icon: 'i-sparkle', bg: 'linear-gradient(135deg,#9463e6,#e45c97)' };
+        const li = document.createElement('li');
+        li.className = 's3-item pop';
+        li.innerHTML = `<span class="s3-icon" style="background:${badge.bg}"><svg><use href="#${badge.icon}"/></svg></span><div><span class="s3-rank">Logro 0${i + 1}</span><span class="s3-text"></span></div>`;
+        li.querySelector('.s3-text').textContent = item;
+        attach3DTilt(li);
+        list.appendChild(li);
+      });
+
+      const badgesGrid = document.getElementById('badgesGrid');
+      PATIENT.insignias.forEach((b, idx) => {
+        const card = document.createElement('article');
+        card.className = `medal-card pop${idx === 2 ? ' wide' : ''}`;
+        card.style.setProperty('--glow', b.glow);
+        card.innerHTML = `
+          <div class="medal-emblem" style="background:${b.bg}">
+            <svg><use href="#${b.icon}"/></svg>
+          </div>
+          <div>
+            <h3 class="medal-title"></h3>
+            <p class="medal-desc"></p>
+          </div>
+        `;
+        card.querySelector('.medal-title').textContent = b.title;
+        card.querySelector('.medal-desc').textContent = b.desc;
+        attach3DTilt(card);
+        badgesGrid.appendChild(card);
+      });
+
+      // Bonus badge for taking the brave first step (8 de cada 10)
+      const bonus = document.createElement('article');
+      bonus.className = 'medal-card wide pop';
+      bonus.style.setProperty('--glow', 'rgba(141, 163, 144, 0.7)');
+      bonus.innerHTML = `
+        <div class="medal-emblem" style="background:linear-gradient(135deg,#8da390,#2d5246)">
+          <svg><use href="#i-shield"/></svg>
+        </div>
+        <div>
+          <h3 class="medal-title" style="color:#b8f0cf">Primer Paso Valiente</h3>
+          <p class="medal-desc">Parte de quienes en México decidieron actuar por su salud mental.</p>
+        </div>
+      `;
+      attach3DTilt(bonus);
+      badgesGrid.appendChild(bonus);
+
+      const grid = document.getElementById('peopleGrid');
+      for (let i = 0; i < 10; i++) {
+        const dot = document.createElement('div');
+        dot.className = `person-dot${i >= 8 ? ' highlight' : ''}`;
+        dot.style.transitionDelay = `${i * 45}ms`;
+        dot.innerHTML = '<svg class="icon"><use href="#i-user"/></svg>';
+        grid.appendChild(dot);
+      }
+
+      buildPrismLayers('prismTop');
+      buildPrismLayers('prismBottom');
+      document.getElementById('therapistMessage').textContent = `"${PATIENT.mensaje}"`;
+      document.getElementById('posterSign').textContent = PATIENT.atte;
+    }
+
+    function animateSlideContent(slideEl) {
+      const items = slideEl.querySelectorAll('.pop');
+      if (!reducedMotion && typeof gsap !== 'undefined') {
+        gsap.fromTo(
+          items,
+          { opacity: 0, y: 26, scale: 0.92 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.62, ease: 'back.out(1.4)', stagger: 0.085, overwrite: true }
+        );
+      } else {
+        items.forEach((el) => { el.style.opacity = '1'; el.style.transform = 'none'; });
+      }
+    }
+
+    function animateStat() {
+      if (reducedMotion) { statCount.textContent = '8'; return; }
+      const start = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / 700);
+        statCount.textContent = String(Math.round(t * 8));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    function stopLoop() { if (rafId) cancelAnimationFrame(rafId); rafId = null; }
+
+    function tick(now) {
+      if (!isOpen || isPaused || current === slides.length - 1) { stopLoop(); return; }
+      if (!lastTick) lastTick = now;
+      elapsedMs += now - lastTick;
+      lastTick = now;
+      fills[current].style.width = `${Math.min(100, (elapsedMs / SLIDE_DURATION_MS) * 100)}%`;
+      if (elapsedMs >= SLIDE_DURATION_MS) { goToSlide(current + 1); return; }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function startLoop() {
+      stopLoop();
+      if (!isOpen || isPaused || reducedMotion || current === slides.length - 1) return;
+      lastTick = 0;
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function goToSlide(index) {
+      current = Math.max(0, Math.min(index, slides.length - 1));
+      elapsedMs = 0;
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      tracks.forEach((t, i) => {
+        t.classList.toggle('done', i < current);
+        fills[i].style.width = i < current ? '100%' : '0%';
+      });
+      if (current === slides.length - 1) fills[current].style.width = '100%';
+      tapHint.style.opacity = current === 0 ? '1' : '0';
+
+      animateSlideContent(slides[current]);
+      if (scene3d) {
+        const hues = [0xf0be4a, 0xe45c97, 0x9463e6, 0xf0be4a, 0xe5a6b3, 0xb8f0cf];
+        scene3d.light1.color.setHex(hues[current]);
+      }
+      if (current === 1) animateStat();
+      if (current === slides.length - 1) celebrateBurst(['#f0be4a', '#e45c97', '#9463e6', '#b8f0cf']);
+      startLoop();
+    }
+
+    function togglePause() {
+      isPaused = !isPaused;
+      pauseIcon.innerHTML = `<use href="#${isPaused ? 'i-play' : 'i-pause'}"/>`;
+      pauseBtn.setAttribute('aria-label', isPaused ? 'Reanudar historia' : 'Pausar historia');
+      if (isPaused) stopLoop(); else startLoop();
+    }
+
+    function toggleMute() {
+      bgMusic.muted = !bgMusic.muted;
+      muteIcon.innerHTML = `<use href="#${bgMusic.muted ? 'i-mute' : 'i-vol'}"/>`;
+      muteBtn.setAttribute('aria-label', bgMusic.muted ? 'Activar música' : 'Silenciar música');
+    }
+
+    function openEnvelope() {
+      if (envelopeBtn.classList.contains('opening')) return;
+      bgMusic.play().catch(() => {});
+      envelopeBtn.classList.add('opening');
+      setTimeout(() => {
+        introOverlay.classList.add('opened');
+        isOpen = true;
+        goToSlide(0);
+        celebrateBurst();
+      }, 860);
+    }
+
+    function resetEnvelope() {
+      isOpen = false;
+      isPaused = false;
+      pauseIcon.innerHTML = '<use href="#i-pause"/>';
+      stopLoop();
+      bgMusic.pause();
+      bgMusic.currentTime = 0;
+      envelopeBtn.classList.remove('opening');
+      introOverlay.classList.remove('opened');
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = ''; let curY = y;
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > maxWidth && line) { ctx.fillText(line, x, curY); line = w; curY += lineHeight; }
+        else line = test;
+      }
+      if (line) ctx.fillText(line, x, curY);
+    }
+
+    async function renderStoryBlob() {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const c = document.createElement('canvas');
+      c.width = 1080; c.height = 1920;
+      const ctx = c.getContext('2d');
+
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1920);
+      bg.addColorStop(0, '#181024');
+      bg.addColorStop(0.55, '#0b0811');
+      bg.addColorStop(1, '#2b1634');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1920);
+
+      // Glow rings
+      ['#f0be4a', '#e45c97', '#9463e6'].forEach((col, i) => {
+        ctx.save(); ctx.translate(540, 180 + i * 26); ctx.rotate((-10 + i * 6) * Math.PI / 180);
+        ctx.fillStyle = col; ctx.globalAlpha = 0.2;
+        ctx.beginPath(); ctx.roundRect(-380 + i * 40, -90, 760 - i * 80, 180, 28); ctx.fill(); ctx.restore();
+      });
+
+      ctx.strokeStyle = 'rgba(240, 190, 74, 0.55)'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(68, 96, 944, 1728, 48); ctx.stroke();
+
+      const logo = new Image(); logo.src = '/pages/Raizmentalwrapped/logo.jpg';
+      await new Promise((res) => { logo.onload = res; logo.onerror = res; });
+      if (logo.complete && logo.naturalWidth) {
+        ctx.save(); ctx.beginPath(); ctx.arc(540, 250, 96, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+        ctx.drawImage(logo, 444, 154, 192, 192); ctx.restore();
+        ctx.strokeStyle = '#f0be4a'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(540, 250, 98, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f0be4a'; ctx.font = '700 30px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('RAÍZ MENTAL · WRAPPED 2026', 540, 405);
+      ctx.fillStyle = '#fbf8f4'; ctx.font = '700 104px "Dancing Script", cursive';
+      ctx.fillText(`Insignias de ${PATIENT.px}`, 540, 505);
+      ctx.fillStyle = 'rgba(251, 248, 244, 0.78)'; ctx.font = '600 30px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`Desde ${PATIENT.fechaInicio}`, 540, 560);
+
+      // Draw collectible badge cards
+      const allBadges = [
+        ...PATIENT.insignias,
+        { title: 'Primer Paso Valiente', desc: 'Decidiste actuar por tu salud mental (8 de cada 10 en México no van a terapia).', c1: '#8da390', c2: '#2d5246', glyph: '★' }
+      ];
+
+      let by = 620;
+      allBadges.forEach((b) => {
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(118, by, 844, 210, 34); ctx.fill(); ctx.stroke();
+
+        // Medal circle
+        const mg = ctx.createLinearGradient(168, by + 35, 308, by + 175);
+        mg.addColorStop(0, b.c1); mg.addColorStop(1, b.c2);
+        ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(238, by + 105, 68, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fbf8f4'; ctx.lineWidth = 5; ctx.stroke();
+
+        ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '700 56px sans-serif';
+        ctx.fillText(b.glyph, 238, by + 124);
+
+        ctx.textAlign = 'left'; ctx.fillStyle = '#f0be4a'; ctx.font = '700 58px "Dancing Script", cursive';
+        ctx.fillText(b.title, 340, by + 84);
+        ctx.fillStyle = 'rgba(251,248,244,0.9)'; ctx.font = '600 30px "Plus Jakarta Sans", sans-serif';
+        wrapCanvasText(ctx, b.desc, 340, by + 132, 580, 38);
+        by += 242;
+      });
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(190, 1610, 700, 2);
+      ctx.fillStyle = '#e5a6b3'; ctx.font = '700 62px "Dancing Script", cursive';
+      ctx.fillText(PATIENT.atte, 540, 1690);
+      ctx.fillStyle = 'rgba(251,248,244,0.72)'; ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Construir con calma · 2026', 540, 1752);
+
+      return new Promise((resolve) => c.toBlob(resolve, 'image/png'));
+    }
+
+    async function shareStory() {
+      const label = document.getElementById('shareLabel');
+      const defaultLabel = 'Compartir insignias en historias / Facebook';
+      label.textContent = 'Generando imagen con tus insignias...';
+      try {
+        const blob = await renderStoryBlob();
+        if (!blob) throw new Error('Error generando imagen');
+        const fileName = `raiz-mental-insignias-${PATIENT.pxUpper.toLowerCase()}-2026.png`;
+        const file = new File([blob], fileName, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Mis insignias · Raíz Mental Wrapped 2026', text: 'Mis logros desbloqueados en terapia · Construir con calma' });
+          label.textContent = defaultLabel;
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = fileName; a.click();
+          URL.revokeObjectURL(url);
+          label.textContent = '¡Imagen de insignias descargada!';
+          setTimeout(() => { label.textContent = defaultLabel; }, 2800);
+        }
+      } catch { label.textContent = defaultLabel; }
+    }
+
+    envelopeBtn.addEventListener('click', openEnvelope);
+    openBtnText.addEventListener('click', openEnvelope);
+    pauseBtn.addEventListener('click', togglePause);
+    muteBtn.addEventListener('click', toggleMute);
+    document.getElementById('closeToEnvelopeBtn').addEventListener('click', resetEnvelope);
+    document.getElementById('replayBtn').addEventListener('click', () => goToSlide(0));
+    document.getElementById('envelopeAgainBtn').addEventListener('click', resetEnvelope);
+    document.getElementById('shareBtn').addEventListener('click', shareStory);
+    tracks.forEach((track, i) => track.addEventListener('click', () => goToSlide(i)));
+
+    // Mobile-first Stories tap & long-press controls
+    const slidesContainer = document.getElementById('slidesContainer');
+    let holdTimer = null;
+    let wasHeld = false;
+
+    function spawnRipple(clientX, clientY) {
+      if (reducedMotion) return;
+      const rect = storyShell.getBoundingClientRect();
+      const dot = document.createElement('span');
+      dot.className = 'tap-ripple';
+      dot.style.left = `${clientX - rect.left}px`;
+      dot.style.top = `${clientY - rect.top}px`;
+      storyShell.appendChild(dot);
+      setTimeout(() => dot.remove(), 520);
+    }
+
+    slidesContainer.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, a, .medal-card')) return;
+      wasHeld = false;
+      holdTimer = setTimeout(() => {
+        wasHeld = true;
+        if (!isPaused) stopLoop();
+      }, 220);
+    });
+
+    const releaseHold = () => {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      if (wasHeld && !isPaused) startLoop();
+    };
+    slidesContainer.addEventListener('pointerup', releaseHold);
+    slidesContainer.addEventListener('pointercancel', releaseHold);
+
+    slidesContainer.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, .medal-card')) return;
+      if (wasHeld) { wasHeld = false; return; }
+      spawnRipple(e.clientX, e.clientY);
+      const rect = storyShell.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      // Left 30% goes back; tapping anywhere else advances
+      if (x < rect.width * 0.3) goToSlide(current - 1);
+      else goToSlide(current + 1);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!isOpen) { if (e.key === 'Enter' || e.key === ' ') openEnvelope(); return; }
+      if (e.key === 'ArrowRight') goToSlide(current + 1);
+      if (e.key === 'ArrowLeft') goToSlide(current - 1);
+      if (e.key === ' ') { e.preventDefault(); togglePause(); }
+    });
+
+    window.addEventListener('load', () => {
+      hydratePatient();
+      init3DScene();
+    });
+  </script>
+</body>
+</html>
