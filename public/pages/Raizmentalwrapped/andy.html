@@ -8,7 +8,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <!-- 3D WebGL, Cinema Motion & Confetti -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
@@ -27,13 +27,14 @@
       --gold: #f0be4a;
       --coral: #ff6230;
       --font-hand: 'Dancing Script', 'Brush Script MT', cursive;
+      --font-soft: 'Quicksand', system-ui, -apple-system, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       height: 100%;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-family: var(--font-soft);
       background: #09070d;
       color: var(--cream-soft);
       overflow: hidden;
@@ -433,7 +434,7 @@
     .s3-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; color: #ffffff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
     .s3-icon svg { width: 22px; height: 22px; }
     .s3-rank { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase; display: block; margin-bottom: 2px; }
-    .s3-text { font-family: var(--font-hand); font-size: 1.52rem; font-weight: 600; line-height: 1.12; }
+    .s3-text { font-family: var(--font-soft); font-size: 0.98rem; font-weight: 700; line-height: 1.32; }
 
     /* SLIDE 4 breathing halo */
     .breath-orb {
@@ -482,7 +483,7 @@
     .s5 { background: linear-gradient(155deg, rgba(24, 16, 32, 0.88) 0%, rgba(61, 33, 71, 0.86) 55%, rgba(184, 74, 122, 0.86) 100%); color: #ffffff; text-align: left; }
     .letter-box { background: var(--cream-soft); color: #19151c; border-radius: 24px; padding: 24px 20px; border: 3px solid #0e0b13; box-shadow: 9px 9px 0 var(--gold); margin-top: 12px; }
     .quote-icon { width: 28px; height: 28px; color: var(--orchid); margin-bottom: 8px; }
-    .letter-text { font-family: var(--font-hand); font-size: 1.7rem; line-height: 1.24; font-weight: 600; }
+    .letter-text { font-family: var(--font-soft); font-size: 1rem; line-height: 1.6; font-weight: 600; color: #2b2430; }
     .letter-sign { margin-top: 14px; padding-top: 12px; border-top: 1.5px dashed rgba(14, 11, 19, 0.22); font-family: var(--font-hand); font-weight: 700; font-size: 1.45rem; color: #5c2a63; display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 
     /* ==========================================
@@ -567,10 +568,10 @@
     .medal-emblem svg { width: 28px; height: 28px; color: #ffffff; }
 
     .medal-title {
-      font-family: var(--font-hand);
-      font-size: 1.5rem;
+      font-family: var(--font-soft);
+      font-size: 0.98rem;
       font-weight: 700;
-      line-height: 0.98;
+      line-height: 1.15;
       color: var(--gold);
     }
 
@@ -1286,11 +1287,11 @@
       }
 
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#f0be4a'; ctx.font = '700 30px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#f0be4a'; ctx.font = '700 30px "Quicksand", sans-serif';
       ctx.fillText('RAÍZ MENTAL · WRAPPED 2026', 540, 405);
       ctx.fillStyle = '#fbf8f4'; ctx.font = '700 104px "Dancing Script", cursive';
       ctx.fillText(`Insignias de ${PATIENT.px}`, 540, 505);
-      ctx.fillStyle = 'rgba(251, 248, 244, 0.78)'; ctx.font = '600 30px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = 'rgba(251, 248, 244, 0.78)'; ctx.font = '600 30px "Quicksand", sans-serif';
       ctx.fillText(`Desde ${PATIENT.fechaInicio}`, 540, 560);
 
       // Draw collectible badge cards
@@ -1316,7 +1317,7 @@
 
         ctx.textAlign = 'left'; ctx.fillStyle = '#f0be4a'; ctx.font = '700 58px "Dancing Script", cursive';
         ctx.fillText(b.title, 340, by + 84);
-        ctx.fillStyle = 'rgba(251,248,244,0.9)'; ctx.font = '600 30px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = 'rgba(251,248,244,0.9)'; ctx.font = '600 30px "Quicksand", sans-serif';
         wrapCanvasText(ctx, b.desc, 340, by + 132, 580, 38);
         by += 242;
       });
@@ -1325,7 +1326,7 @@
       ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(190, 1610, 700, 2);
       ctx.fillStyle = '#e5a6b3'; ctx.font = '700 62px "Dancing Script", cursive';
       ctx.fillText(PATIENT.atte, 540, 1690);
-      ctx.fillStyle = 'rgba(251,248,244,0.72)'; ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = 'rgba(251,248,244,0.72)'; ctx.font = '600 28px "Quicksand", sans-serif';
       ctx.fillText('Construir con calma · 2026', 540, 1752);
 
       return new Promise((resolve) => c.toBlob(resolve, 'image/png'));
